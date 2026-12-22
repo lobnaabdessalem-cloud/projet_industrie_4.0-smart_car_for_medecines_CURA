@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard LCD - Robot Médicament</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #eaf2ff, #f7f9fc);
+      color: #172033; display: flex; justify-content: center; align-items: center;
+      padding: 22px;
+    }
+    .container {
+      width: min(720px, 100%); background: white; border-radius: 22px;
+      padding: 28px; box-shadow: 0 14px 40px rgba(24, 48, 90, .12);
+    }
+    h1 { margin: 0 0 8px; font-size: 27px; }
+    .subtitle { color: #68758b; margin: 0 0 25px; line-height: 1.5; }
+    label { display: block; font-weight: 700; margin: 0 0 9px; }
+    textarea {
+      width: 100%; min-height: 100px; resize: vertical; padding: 14px;
+      border: 1px solid #ccd5e3; border-radius: 12px; font-size: 16px;
+      outline: none;
+    }
+    textarea:focus { border-color: #2875df; box-shadow: 0 0 0 3px #2875df20; }
+    .counter { text-align: right; color: #77839a; font-size: 13px; margin-top: 6px; }
+    .buttons { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0 25px; }
+    button {
+      border: 0; border-radius: 11px; padding: 12px 18px; font-size: 15px;
+      font-weight: 700; cursor: pointer;
+    }
+    .show { background: #1769d2; color: white; }
+    .clear { background: #edf1f7; color: #29364b; }
+    .lcd-wrap { background: #17251c; border-radius: 18px; padding: 18px; }
+    .lcd-title { color: #c8d7ca; font-size: 13px; margin: 0 0 12px; }
+    .lcd {
+      background: #b9d69a; color: #18351d; border: 7px solid #667d56;
+      border-radius: 8px; padding: 18px 14px; min-height: 112px;
+      font-family: "Courier New", monospace; font-size: clamp(18px, 4vw, 24px);
+      font-weight: bold; line-height: 1.65; letter-spacing: 1px;
+      white-space: pre; overflow: hidden; text-shadow: 0 0 1px #18351d;
+    }
+    .note {
+      margin: 18px 0 0; padding: 13px 15px; background: #fff7df;
+      border-left: 4px solid #e6ad24; border-radius: 8px; color: #6d5519;
+      line-height: 1.5; font-size: 14px;
+    }
+    @media (max-width: 480px) {
+      .container { padding: 20px; }
+      h1 { font-size: 23px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>Dashboard LCD — Robot Médicament</h1>
+    <p class="subtitle">Écris un message et affiche-le sur l’écran LCD simulé ci-dessous.</p>
+
+    <label for="message">Message à afficher</label>
+    <textarea id="message" maxlength="32" placeholder="Écris ton message ici..."></textarea>
+    <div class="counter"><span id="count">0</span>/32 caractères</div>
+
+    <div class="buttons">
+      <button class="show" id="showBtn">Afficher sur LCD</button>
+      <button class="clear" id="clearBtn">Effacer</button>
+    </div>
+
+    <section class="lcd-wrap" aria-label="Écran LCD simulé">
+      <p class="lcd-title">ÉCRAN LCD 16 × 2 (SIMULATION)</p>
+      <div class="lcd" id="lcd">                \n                </div>
+    </section>
+
+    <p class="note">
+      Important : cette page fonctionne sans ESP32 et sans Wi-Fi, mais elle simule seulement
+      l’écran LCD dans le navigateur. Pour afficher le même message sur un vrai écran LCD
+      branché au robot, il faudra connecter la page à l’ESP32.
+    </p>
+  </main>
+
+  <script>
+    const input = document.getElementById('message');
+    const lcd = document.getElementById('lcd');
+    const count = document.getElementById('count');
+
+    function updateCount() {
+      count.textContent = input.value.length;
+    }
+
+    function showOnLCD() {
+      const text = input.value.replace(/\\s+/g, ' ').trim().slice(0, 32);
+      const line1 = text.slice(0, 16).padEnd(16, ' ');
+      const line2 = text.slice(16, 32).padEnd(16, ' ');
+      lcd.textContent = line1 + '\\n' + line2;
+    }
+
+    input.addEventListener('input', updateCount);
+    document.getElementById('showBtn').addEventListener('click', showOnLCD);
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      input.value = '';
+      lcd.textContent = '                \\n                ';
+      updateCount();
+    });
+  </script>
+</body>
+</html>
